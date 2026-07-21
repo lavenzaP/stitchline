@@ -4,6 +4,10 @@
 
 아이폰, 갤럭시, PC에서 찍은 연속 스크린샷을 넣으면 중복 구간을 찾아 한 장의 긴 이미지로 합칩니다. 사진은 서버로 보내지 않고 현재 브라우저에서만 처리합니다.
 
+**[바로 사용하기](https://stitchline-local.lavenza.chatgpt.site)**
+
+![Stitchline 미리보기](public/og.png)
+
 ## 특징
 
 - 겹치는 구간 자동 감지 및 제거
