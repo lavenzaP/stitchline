@@ -391,6 +391,7 @@ main {
 }
 
 .canvas-wrap canvas {
+  flex: 0 0 auto;
   display: block;
   width: 100%;
   height: auto;
