@@ -351,6 +351,25 @@ main {
 
 .preview-header {
   margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.preview-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.zoom-control {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.zoom-control select {
+  padding-block: 5px;
+  font-size: 12px;
 }
 
 .canvas-wrap,
@@ -362,10 +381,12 @@ main {
 }
 
 .canvas-wrap {
+  flex: none;
+  height: clamp(520px, 72vh, 820px);
   overflow: auto;
   display: flex;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 18px;
 }
 
@@ -637,6 +658,8 @@ footer {
   }
 
   .canvas-wrap {
+    height: 70vh;
+    min-height: 400px;
     padding: 10px;
   }
 

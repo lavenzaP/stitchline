@@ -77,6 +77,7 @@ export default function Home() {
   const [detectVersion, setDetectVersion] = useState(0);
   const [status, setStatus] = useState("사진을 순서대로 선택하세요.");
   const [previewSize, setPreviewSize] = useState("");
+  const [previewZoom, setPreviewZoom] = useState(200);
   const imagesRef = useRef(images);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -375,11 +376,31 @@ export default function Home() {
           <div className="preview-panel">
             <div className="preview-header">
               <h2>결과 미리보기</h2>
-              {previewSize && <span>{previewSize}</span>}
+              <div className="preview-tools">
+                {previewSize && <span>{previewSize}</span>}
+                <label className="zoom-control">
+                  확대
+                  <select
+                    value={previewZoom}
+                    onChange={(event) => setPreviewZoom(Number(event.currentTarget.value))}
+                    aria-label="미리보기 확대 비율"
+                  >
+                    <option value="100">100%</option>
+                    <option value="200">200%</option>
+                    <option value="300">300%</option>
+                    <option value="400">400%</option>
+                  </select>
+                </label>
+              </div>
             </div>
             {images.length ? (
               <div className="canvas-wrap">
-                <canvas ref={canvasRef} role="img" aria-label="이어붙인 스크린샷 결과 미리보기" />
+                <canvas
+                  ref={canvasRef}
+                  role="img"
+                  aria-label="이어붙인 스크린샷 결과 미리보기"
+                  style={{ width: `${previewZoom}%` }}
+                />
               </div>
             ) : (
               <div className="empty-preview">
