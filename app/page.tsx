@@ -76,10 +76,8 @@ export default function Home() {
   const [detecting, setDetecting] = useState(false);
   const [detectVersion, setDetectVersion] = useState(0);
   const [status, setStatus] = useState("사진을 순서대로 선택하세요.");
-  const [previewSize, setPreviewSize] = useState("");
   const [previewZoom, setPreviewZoom] = useState(200);
   const imagesRef = useRef(images);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     imagesRef.current = images;
@@ -183,20 +181,6 @@ export default function Home() {
     };
   }, [images, detectVersion]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !images.length) return;
-    const frame = requestAnimationFrame(() => {
-      const result = drawStitched(canvas, images, overlaps, {
-        maxWidth: 900,
-        maxHeight: 7000,
-        maxPixels: 8_000_000,
-      });
-      setPreviewSize(`${result.width.toLocaleString()} × ${result.height.toLocaleString()} 미리보기`);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [images, overlaps]);
-
   function removeImage(index: number) {
     const target = images[index];
     target.bitmap.close();
@@ -248,6 +232,12 @@ export default function Home() {
   }
 
   const working = loading || detecting;
+  const previewWidth = images.length ? Math.min(...images.map((image) => image.width)) : 0;
+  const previewHeight = images.reduce((total, image, index) => {
+    const crop = index ? Math.min(image.height - 1, Math.max(0, overlaps[index - 1] ?? 0)) : 0;
+    return total + ((image.height - crop) * previewWidth) / image.width;
+  }, 0);
+  const previewSize = previewWidth ? `${previewWidth.toLocaleString()} × ${Math.round(previewHeight).toLocaleString()} 결과` : "";
 
   return (
     <>
@@ -394,13 +384,30 @@ export default function Home() {
               </div>
             </div>
             {images.length ? (
-              <div className="canvas-wrap">
-                <canvas
-                  ref={canvasRef}
+              <div className="preview-viewport">
+                <div
+                  className="preview-stack"
                   role="img"
                   aria-label="이어붙인 스크린샷 결과 미리보기"
                   style={{ width: `${previewZoom}%` }}
-                />
+                >
+                  {images.map((image, index) => {
+                    const crop = index ? Math.min(image.height - 1, Math.max(0, overlaps[index - 1] ?? 0)) : 0;
+                    return (
+                      <div
+                        className="preview-segment"
+                        key={image.id}
+                        style={{ aspectRatio: `${image.width} / ${image.height - crop}` }}
+                      >
+                        <img
+                          src={image.previewUrl}
+                          alt=""
+                          style={{ transform: `translateY(-${(crop / image.height) * 100}%)` }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ) : (
               <div className="empty-preview">
