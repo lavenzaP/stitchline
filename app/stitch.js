@@ -5,6 +5,11 @@
  * Both images must already be scaled to the same width. Sampling gradients
  * makes the matcher care about text and edges instead of large blank areas.
  */
+export function chooseAnalysisWidth(previous, next) {
+  const tallestRatio = Math.max(previous.height / previous.width, next.height / next.width);
+  return Math.max(128, Math.min(512, Math.ceil(220 / tallestRatio)));
+}
+
 export function findBestOverlap(previous, next) {
   if (!previous || !next || previous.width !== next.width) {
     throw new Error("Images must have the same analysis width");

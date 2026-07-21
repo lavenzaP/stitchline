@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { findBestOverlap } from "./stitch";
+import { chooseAnalysisWidth, findBestOverlap } from "./stitch";
 
 const MAX_FILES = 12;
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
@@ -77,7 +77,9 @@ export default function Home() {
   const [detectVersion, setDetectVersion] = useState(0);
   const [status, setStatus] = useState("사진을 순서대로 선택하세요.");
   const [previewZoom, setPreviewZoom] = useState(200);
+  const [draggingPreview, setDraggingPreview] = useState(false);
   const imagesRef = useRef(images);
+  const previewDragRef = useRef({ active: false, pointerId: -1, x: 0, y: 0, left: 0, top: 0 });
 
   useEffect(() => {
     imagesRef.current = images;
@@ -229,6 +231,39 @@ export default function Home() {
         ? "저장했습니다. 브라우저 한도를 넘지 않도록 긴 이미지는 자동으로 축소했습니다."
         : "긴 이미지를 저장했습니다.",
     );
+  }
+
+  function startPreviewDrag(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const viewport = event.currentTarget;
+    previewDragRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: viewport.scrollLeft,
+      top: viewport.scrollTop,
+    };
+    viewport.setPointerCapture(event.pointerId);
+    setDraggingPreview(true);
+  }
+
+  function movePreviewDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = previewDragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    event.currentTarget.scrollLeft = drag.left - (event.clientX - drag.x);
+    event.currentTarget.scrollTop = drag.top - (event.clientY - drag.y);
+  }
+
+  function stopPreviewDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = previewDragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    drag.active = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setDraggingPreview(false);
   }
 
   const working = loading || detecting;
@@ -384,7 +419,16 @@ export default function Home() {
               </div>
             </div>
             {images.length ? (
-              <div className="preview-viewport">
+              <div
+                className="preview-viewport"
+                data-dragging={draggingPreview}
+                tabIndex={0}
+                aria-label="결과 미리보기. 마우스로 드래그하거나 스크롤하여 이동할 수 있습니다."
+                onPointerDown={startPreviewDrag}
+                onPointerMove={movePreviewDrag}
+                onPointerUp={stopPreviewDrag}
+                onPointerCancel={stopPreviewDrag}
+              >
                 <div
                   className="preview-stack"
                   role="img"
@@ -402,6 +446,7 @@ export default function Home() {
                         <img
                           src={image.previewUrl}
                           alt=""
+                          draggable="false"
                           style={{ transform: `translateY(-${(crop / image.height) * 100}%)` }}
                         />
                       </div>
@@ -477,8 +522,7 @@ export default function Home() {
 }
 
 function analysePair(previous: LoadedImage, next: LoadedImage): Detection {
-  const tallestRatio = Math.max(previous.height / previous.width, next.height / next.width);
-  const analysisWidth = Math.max(48, Math.min(128, Math.floor(320 / tallestRatio)));
+  const analysisWidth = chooseAnalysisWidth(previous, next);
   const previousPixels = scaledPixels(previous.bitmap, analysisWidth);
   const nextPixels = scaledPixels(next.bitmap, analysisWidth);
   const result = findBestOverlap(previousPixels, nextPixels);

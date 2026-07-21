@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findBestOverlap } from "../app/stitch.js";
+import { chooseAnalysisWidth, findBestOverlap } from "../app/stitch.js";
 
 async function render() {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -38,6 +38,11 @@ test("detects the duplicated top of the next scrolling screenshot", () => {
   const result = findBestOverlap(screenshot(0), screenshot(60));
   assert.ok(Math.abs(result.overlap - 60) <= 2, `expected about 60px, got ${result.overlap}`);
   assert.ok(result.confidence > 0.5, `expected useful confidence, got ${result.confidence}`);
+});
+
+test("keeps enough vertical detail when matching wide screenshots", () => {
+  assert.equal(chooseAnalysisWidth({ width: 3440, height: 1380 }, { width: 3440, height: 1380 }), 512);
+  assert.equal(chooseAnalysisWidth({ width: 1080, height: 2400 }, { width: 1080, height: 2400 }), 128);
 });
 
 test("renders the Korean, privacy-first public tool", async () => {

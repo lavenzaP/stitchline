@@ -385,6 +385,13 @@ main {
   height: clamp(520px, 72vh, 820px);
   overflow: auto;
   padding: 18px;
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+
+.preview-viewport[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .preview-stack {
@@ -403,6 +410,8 @@ main {
   display: block;
   width: 100%;
   height: auto;
+  pointer-events: none;
+  user-select: none;
 }
 
 .empty-preview {
