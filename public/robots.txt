@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://stitchline-local.lavenza.chatgpt.site/sitemap.xml
